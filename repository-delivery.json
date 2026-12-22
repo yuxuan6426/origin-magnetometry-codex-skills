@@ -1480,13 +1480,13 @@
     },
     {
       "path": "scripts/build_delivery.py",
-      "bytes": 4168,
-      "sha256": "1125acde67de4725efb598c5bec020a5a7f39c28b6bf4b1c634f9049fd4262b4"
+      "bytes": 4164,
+      "sha256": "4ef64e17e0c28211808912a16d1f97735fe3effb55e86bdcce31c799f168bcfc"
     },
     {
       "path": "scripts/check_delivery.py",
-      "bytes": 1684,
-      "sha256": "d53afbf59b0e64f5f6184f63bdaaba478220d841c1b85d6b720198aaf1a41a77"
+      "bytes": 1822,
+      "sha256": "dd997076fb59e7e415f1cb6c25eab2df64f33a56eb8d74fde6af3cdbd7c5a52d"
     },
     {
       "path": "scripts/doctor.py",

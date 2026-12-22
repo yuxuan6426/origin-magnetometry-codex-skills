@@ -17,6 +17,8 @@ def check():
     indexed = {r['path']: r for r in records}
     if len(indexed) != len(records) or set(indexed) != tracked - {'SHA256SUMS', 'repository-delivery.json'}:
         raise ValueError('Tracked files differ from the delivery manifest')
+    if b'\r' in (ROOT / 'SHA256SUMS').read_bytes():
+        raise ValueError("Use LF line endings so sha256sum can read every file name")
     lines = (ROOT / 'SHA256SUMS').read_text(encoding='utf-8').splitlines()
     sums = {line[66:]: line[:64] for line in lines}
     if len(sums) != len(lines) or set(sums) != tracked - {'SHA256SUMS'}:

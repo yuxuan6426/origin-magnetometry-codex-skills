@@ -44,7 +44,7 @@ def main():
             continue
         name = file.relative_to(ROOT).as_posix()
         sums.append(f'{hashlib.sha256(file.read_bytes()).hexdigest()}  {name}')
-    (ROOT / 'SHA256SUMS').write_bytes(('\r\n'.join(sums) + '\r\n').encode('utf-8'))
+    (ROOT / 'SHA256SUMS').write_bytes(('\n'.join(sums) + '\n').encode('utf-8'))
     print(json.dumps({'skill_files':len(files),'repository_files':len(records)}))
 
 

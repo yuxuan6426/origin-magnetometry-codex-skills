@@ -21,6 +21,8 @@ Built for Codex users who need a reproducible experimental workflow. The reposit
 
 Line 5 of the synthetic DAT records a moment at 2 K. Use the given mass of 2 mg to check the first point, trace the source line and compare both workbook layouts.
 
+**Why keep both readings at 30 K?**　[Open the teaching dataset](https://yuxuan6426.github.io/origin-magnetometry-codex-skills/?lang=en#trace). Warming ends on line 19 at 0.150 emu/g. Cooling starts on line 20 at 0.165 emu/g. Switch segments, download the trace table and use [source_rows.csv](cases/synthetic/expected/source_rows.csv) to recover the input rows. The third segment sweeps the field at 5 K using the fixed-center DC moment.
+
 ### Ask an agent
 
 > Use a checkout of https://github.com/yuxuan6426/origin-magnetometry-codex-skills. For a new clone use a permanent `D:/Projects/origin-magnetometry-codex-skills` or `~/Projects/origin-magnetometry-codex-skills`. Read AGENTS.md, preserve local changes and run `python scripts/reuse.py show mass` at the root. Use the given 2 mg to recalculate C001 row 1. Cite its DAT line and units. Cite the command and source lines. Identify anything unverified. Write into a new directory. Keep raw emu if mass is unknown. Leave existing Origin projects untouched.

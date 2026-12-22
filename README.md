@@ -21,6 +21,8 @@
 
 合成样例第 5 行记录了 2 K 下的磁矩。用已知的 2 mg 质量复算首点，按行号回查 DAT，再比较逐段表和宽表。
 
+**为什么两个 30 K 都要保留？**　[打开合成样例](https://yuxuan6426.github.io/origin-magnetometry-codex-skills/#trace)，第 19 行是升温的末点，第 20 行是降温的首点。它们的质量磁化强度分别是 0.150 和 0.165 emu/g。切换采集段，下载含行号的核对表，再按 [source_rows.csv](cases/synthetic/expected/source_rows.csv) 找回原始记录。第三段在 5 K 扫场，使用固定中心的直流磁矩列。
+
 ### 交给 AI 助手
 
 > 使用 https://github.com/yuxuan6426/origin-magnetometry-codex-skills 的本地副本。首次克隆可放到固定目录 `D:/Projects/origin-magnetometry-codex-skills` 或 `~/Projects/origin-magnetometry-codex-skills`。先读 AGENTS.md，保留已有改动。在仓库根目录运行 `python scripts/reuse.py show mass`。用样例给定的 2 mg 复算 C001 第 1 行，标明 DAT 原行和单位。附上命令、源文件和行号，标明未核实项。只在新目录写入结果。未知质量时保留原始 emu，不连接已有 Origin 工程。

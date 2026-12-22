@@ -35,8 +35,8 @@
     },
     {
       "path": "AGENTS.md",
-      "bytes": 1831,
-      "sha256": "96e05df2a006e50ee55bfa4492f621e11eb7e726f6c4521ec02aef3ba69ba820"
+      "bytes": 2327,
+      "sha256": "e5c395810759089bb967193a93b07c50c39ae8303341c0cfb29958cba83d698a"
     },
     {
       "path": "assets/gallery.sources.json",
@@ -1345,8 +1345,8 @@
     },
     {
       "path": "docs/validation.md",
-      "bytes": 9442,
-      "sha256": "769ddf7639e6abfbae79d5898133e32e7bf92ef014df3d85453fbb6674bfe7cc"
+      "bytes": 10271,
+      "sha256": "4da6560392790f57d0b37d78788586ef1b473c735ca004d181f92010e7489a7f"
     },
     {
       "path": "docs/zh-CN.md",
@@ -1445,13 +1445,13 @@
     },
     {
       "path": "README.en.md",
-      "bytes": 7597,
-      "sha256": "0abf3182fd29f8d90e553b05957e6c8e8b7f7a233434ae649a96085b279a260f"
+      "bytes": 8038,
+      "sha256": "6e6ef1a70e4f5258a1ad7398351b62d71979dda69c62d24d41f6f8327428d51d"
     },
     {
       "path": "README.md",
-      "bytes": 7029,
-      "sha256": "bb2cb4a6eba7535edc232964238aff2690766569fa2ddc21ee32afef6a13e4fc"
+      "bytes": 7491,
+      "sha256": "3a2cc62210ff524e9458892403d899ab97abcad9ff472c9e26bd0641fdb0f226"
     },
     {
       "path": "requirements-origin.txt",
@@ -1512,46 +1512,6 @@
       "path": "scripts/verify_relocated_projects.py",
       "bytes": 2849,
       "sha256": "b0894c7016477213cf0c7919f48d80ac6b6f93a3e7c67b18495a6eeebcce15a8"
-    },
-    {
-      "path": "site/agent.json",
-      "bytes": 8179,
-      "sha256": "759e6d0bc8a7205cbb4590166be7357d595ab4e588814af97ef4dbad3bbb7f47"
-    },
-    {
-      "path": "site/app.js",
-      "bytes": 7138,
-      "sha256": "1dac311034bc08f46aee4456f366b799ea722d96a859de6f46e59f9e3a73030e"
-    },
-    {
-      "path": "site/course.js",
-      "bytes": 8489,
-      "sha256": "25046e6265734ddaaf1c18706e0f6569ef513072573663aab506fd28efde3ce9"
-    },
-    {
-      "path": "site/entries.js",
-      "bytes": 4931,
-      "sha256": "0d03171c356944bf53a8683ee96cc438076a8435685d795fc74d2fff0f209e9c"
-    },
-    {
-      "path": "site/index.html",
-      "bytes": 2938,
-      "sha256": "5c088f5c81606b55a9e7d44c412a83c456b098ef87a244a4c9e766c93430cf15"
-    },
-    {
-      "path": "site/llms-full.txt",
-      "bytes": 4473,
-      "sha256": "f67f9bb6d0bf222434666ca6b3f0050c4e64a38fca8d2c619672be0540806857"
-    },
-    {
-      "path": "site/llms.txt",
-      "bytes": 1188,
-      "sha256": "730c285d4a1e3a9c29bb74dc81489f79c14e434ffba250e93ae6677b2f3da264"
-    },
-    {
-      "path": "site/styles.css",
-      "bytes": 6515,
-      "sha256": "e7c35378d6aacd8c8e6897d0c2457f3d6be598442a5fbace9ac6143ba5eec418"
     },
     {
       "path": "skills/origin-mpms-import/agents/openai.yaml",

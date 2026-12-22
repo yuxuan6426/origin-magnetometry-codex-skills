@@ -8,6 +8,10 @@ This page separates historical measurements from the current repository entry po
 
 The conversion-only dependencies are in `requirements.txt`. The Windows plotting environment now uses Pillow 13.0.0 and pypdf 6.21.4. The new checks cover the stored 72 PNG/PDF pairs and three conversion runs on Python 3.13.9. They do not establish a new native Origin baseline. See the [original environment](../evidence/environment.json) for the historical versions.
 
+The separate [interactive trace](https://yuxuan6426.github.io/origin-magnetometry-codex-skills/) uses all 41 synthetic rows. Keep the input, source-row map, three curve CSVs and both workbooks identical to the results in `cases/synthetic/`. Preserve the two records at 30 K and the acquisition order of the field sweep. When refreshing the comparison figures, label the native Origin runs separately from conversion-only checks.
+
+[交互核对页](https://yuxuan6426.github.io/origin-magnetometry-codex-skills/)展示合成样例的 41 行数据。发布分支复制原始输入、行号表、三份分段 CSV 和两种工作簿，保留两个 30 K 读数及扫场顺序。网页图表与原生 Origin 图分别标明来源。此次在 Python 3.14.7 也验证了三组转换，逐段 CSV 与行号表均与发布案例一致。
+
 Synchronized delivery files cover tracked files only. After staging reviewed additions, run `python scripts/build_delivery.py`, review the manifest and checksum changes, and run `python scripts/check_delivery.py`. Rebuild from a clean checkout, keeping private DAT files out of Git.
 
 ## 可复现输入 / Reproducible inputs

@@ -91,45 +91,152 @@ function find(reset){
  if(chosen)block.scrollTop=Math.max(0,chosen.offsetTop-block.firstElementChild.offsetTop-50);
  pick();
 }
-async function copy(id){
- const node=$(id);
- try{await navigator.clipboard.writeText(node.textContent);msg("confirmation",t("已复制","Copied"))}
- catch{
-   const range=document.createRange();range.selectNodeContents(node);
-   const s=getSelection();s.removeAllRanges();s.addRange(range);
-   msg("confirmation",t("已选中，可手动复制","Selected for manual copy"));
- }
+const series=window.PRODUCT_DATA;
+let cur=0,row=14,fig=0;
+const pickReading=(idx,n)=>{cur=idx;row=n;showPoint()};
+for(const el of document.querySelectorAll("[data-curve]")){
+ el.onclick=()=>pickReading(+el.dataset.curve,el.dataset.curve==="0"?14:0);
 }
+$("point").oninput=e=>pickReading(cur,+e.target.value-1);
+$("next").onclick=()=>pickReading(cur,Math.min(row+1,series[cur].length-1));
+$("back").onclick=()=>pickReading(cur,Math.max(0,row-1));
+$("raw-unit").onchange=showPoint;
+$("copy-run").onclick=()=>take($("commands").textContent);
+function plot(v,isRaw){
+ const sweep=cur===2,editable=$("graph");
+ const unit=isRaw?"emu":"emu/g";
+ const digits=isRaw?6:3;
+ const M=x=>+(isRaw?x.moment:x.specific);
+ const compact=editable.clientWidth<400, W=compact?384:580,H=compact?280:314;
+ const left=compact?54:65, right=W-25,up=38,low=H-46;
+ const xmin=sweep?-10000:0,xmax=sweep?10000:30, mag=sweep?.6:.18;
+ const X=x=>left+(x-xmin)/(xmax-xmin)*(right-left);
+ const Y=m=>low-(m+(sweep?mag:0))*(low-up)/((sweep?2:1)*mag);
+ const x=a=>X(sweep?a.field:a.temp),y=a=>Y(M(a)*(isRaw?500:1));
+ const color="var(--accent)",quiet="var(--muted)",ink="var(--ink)",grid="var(--line)";
+ const line=(x1,y1,x2,y2,stroke=grid,dash="")=>`<path stroke="${stroke}" d="M${x1} ${y1}L${x2} ${y2}" stroke-dasharray="${dash}"/>`;
+ const label=(i,j,s,anchor="middle")=>`<text x="${i}" y="${j}" text-anchor="${anchor}" fill="${quiet}">${s}</text>`;
+ let svg=label(5,20,isRaw?t("磁矩 / 10⁻³ emu","Moment / 10⁻³ emu"):t("质量磁化强度 / emu·g⁻¹","Specific magnetization / emu·g⁻¹"),"start");
+ for(const n of (sweep?[-.6,-.3,0,.3,.6]:[0,.06,.12,.18])){
+    svg+=line(left,Y(n),right,Y(n),n?grid:quiet)+label(left-9,Y(n)+5,n?(isRaw?n*2:n).toFixed(sweep?1:2):"0","end");
+ }
+ for(const n of (sweep?[-10000,-5000,0,5000,10000]:[0,6,12,18,24,30])){
+    svg+=line(X(n),up,X(n),low,n?grid:quiet)+label(X(n),low+21,sweep?n/1000:n);
+ }
+ svg+=label((left+right)/2,H-2,sweep?t("磁场 / kOe","Field / kOe"):t("温度 / K","Temperature / K"));
+ svg+=line(x(v),up,x(v),low,quiet,"3 4")+line(left,y(v),x(v),y(v),quiet,"3 4");
+ const ids=sweep?[cur]:[1-cur,cur];
+ for(const k of ids){
+    const current=cur===k,path=series[k].map(a=>[x(a),y(a)].join(",")).join(" ");
+    svg+=`<polyline points="${path}" stroke="${current?color:ink}" stroke-width="${current?2.8:1.9}" stroke-dasharray="${current?'none':'6 4'}" fill="none"/>`;
+    series[k].forEach((a,i)=>{
+      svg+=`<circle cx="${x(a)}" cy="${y(a)}" r="${current?3.6:2.8}" stroke="${current?color:ink}" fill="${current?color:'var(--paper)'}" data-k="${k}" data-i="${i}"><title>${a.id} · DAT L${a.line} · ${M(a).toFixed(digits)} ${unit}</title></circle>`;
+    });
+ }
+ svg+=`<circle cx="${x(v)}" cy="${y(v)}" r="8" stroke="${color}" stroke-width="2.5" fill="var(--paper)" pointer-events="none"/><circle cx="${x(v)}" cy="${y(v)}" r="3.4" fill="${color}" pointer-events="none"/>`;
+ editable.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t('合成数据曲线','Synthetic data')} · ${v.id} · ${v.number} / ${series[cur].length}">${svg}</svg>`;
+ editable.querySelectorAll("circle[data-i]").forEach(el=>el.onclick=()=>pickReading(+el.dataset.k,+el.dataset.i));
+}
+function showPoint(){
+ const a=series[cur],v=a[row],raw=$("raw-unit").checked;
+ for(const el of document.querySelectorAll("[data-curve]"))toggle(el,cur===+el.dataset.curve);
+ const sw=cur===2, m=(+v.moment).toFixed(6),s=(+v.specific).toFixed(3);
+ msg("fixed",sw?"5 K":"1,000 Oe");
+ msg("legend",sw?t("按时间扫场，零场读数出现了三次。","Field sweep in time order. Three visits to zero."):
+   (cur?t("实线降温 30 → 2 K · 虚线升温","Solid cooling 30 → 2 K · Dashed warming"):t("实线升温 2 → 30 K · 虚线降温","Solid warming 2 → 30 K · Dashed cooling")));
+ $("point").max=a.length;$("point").value=row+1;
+ $("back").disabled=row===0;$("next").disabled=row===a.length-1;
+ msg("stamp",v.id+" · "+v.number+"/"+a.length+" · "+(sw?v.field+" Oe":v.temp+" K"));
+ msg("value",raw?m+" emu":s+" emu/g");
+ msg("line-title",t("第 "+v.line+" 行，"+["升温段","降温段","扫场段"][cur],"Line "+v.line+" · "+["Warming","Cooling","Field sweep"][cur]));
+ const other=sw?null:series[1-cur].find(x=>x.temp===v.temp);
+ msg("explain",sw?t("这里读取固定中心的 DC 磁矩列。磁场从 0 升到 10 kOe，再扫至 −10 kOe 后返回，按磁场大小排序会打乱路径。","The fixed-center DC column supplies this moment. The field rises to 10 kOe, falls to −10 kOe and returns. Sorting would lose the path."):
+    t("在 "+v.temp+" K 时，这段读数为 "+s+" emu/g。另一段的读数在第 "+other.line+" 行，为 "+(+other.specific).toFixed(3)+" emu/g。","At "+v.temp+" K the value here is "+s+" emu/g. Line "+other.line+" records "+(+other.specific).toFixed(3)+" emu/g in the other direction."));
+ msg("line-no","DAT L"+v.line+" · #"+v.record);
+ msg("raw",v.raw);msg("col",v.column);
+ msg("conditions",v.temp+" K · "+v.field+" Oe");
+ msg("formula",m+" emu ÷ 0.002 g = "+s+" emu/g");
+ link($("segment"),"cases/synthetic/expected/csv/"+v.id+".csv",v.id+".csv ↓");
+ plot(v,raw);
+}
+$("export").onclick=()=>{
+ const data=series[cur];
+ const lines=["curve_id,curve_row,source_record,source_physical_line,Temperature_K,Field_Oe,Moment_emu,Magnetization_emu_g,source_column,mass_mg,credit,source,license,changes"];
+ for(const v of data) lines.push([v.id,v.number,v.record,v.line,v.temp,v.field,v.moment,v.specific,v.column,2,"yuxuan6426 (2026)",c.repo+"/tree/main/cases/synthetic","https://creativecommons.org/licenses/by/4.0/","Joined normalized data with source rows"].join(","));
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob(["\ufeff",lines.join("\r\n"),"\r\n"],{type:"text/csv;charset=utf-8"}));
+ a.download=data[0].id+"-trace.csv";a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+};
+for(const button of document.querySelectorAll("[data-figure]"))button.onclick=()=>{fig=+button.dataset.figure;setFigure()};
+function setFigure(){
+ for(const b of document.querySelectorAll("[data-figure]"))toggle(b,+b.dataset.figure===fig);
+ const image=$("native");
+ image.alt=fig?t("0.5 mg 样品的磁化强度与磁场关系","Magnetization vs field for the 0.5 mg sample"):t("24 mg 样品的多温度磁化曲线","Field sweeps at several temperatures for the 24 mg sample");
+ image.src=$("full-fig").href="assets/real-"+(fig?"0p5mg-mh":"24mg-multitemperature")+".png";
+ msg("caption",(fig?"0.5 mg · 1,809":"24 mg · 4,242")+t(" 条原始记录，图示其中一部分。"," source records. Selected data shown."));
+ link($("real-link"),c.repo+"/tree/main/cases/real-"+(fig?"0p5mg":"24mg"),t("查看整组数据 ↗","Full dataset ↗"));
+}
+new ResizeObserver(()=>plot(series[cur][row],$("raw-unit").checked)).observe($("graph"));
+function product(){showPoint();setFigure()}
+
 function render(){
  document.documentElement.lang=en?"en":"zh-CN";
  document.documentElement.dataset.theme=dark?"dark":"light";
  document.title=c.name+" · "+pair(c.title);
- const nav=navText[en?"en":"zh"];document.querySelectorAll("[data-i18n]").forEach(el=>{el.textContent=nav[el.dataset.i18n]});if(dark)msg("theme",nav.light);
+ const nav=navText[en?"en":"zh"];
+ msg("language",nav.switch);msg("theme",dark?nav.light:nav.theme);
  toggle($("theme"),dark);
- link($("brand"),c.home,c.name);
- link($("github"),c.repo,"GitHub ↗");
- link($("start"),c.home,c.drill?t("练习","Practice"):t("项目主页","Project"));
- msg("kicker",pair(c.kicker));msg("title",pair(c.title));msg("lead",pair(c.lead));
- msg("try",c.drill?t("选题并生成命令 ↓","Choose an exercise ↓"):t("选择复用任务 ↓","Choose a task ↓"));
- link($("docs"),c.docs[Number(en)],t("阅读说明 ↗","Read the guide ↗"));
- msg("step1",t("01　检索与复用","01　Find and reuse"));msg("runtime",c.runtime);
- msg("heading",pair(c.heading));msg("introSearch",pair(c.search));
- msg("lookup-label",t("按关键词查找","Filter by keyword"));
+ msg("runtime",c.runtime);
+ msg("heading",pair(c.heading)); msg("introSearch",pair(c.search));
  $("lookup").placeholder=pair(c.placeholder);
- msg("example-label",t("执行命令","Command"));msg("prompt-label",t("交给 AI 助手","Agent prompt"));
- msg("copy",t("复制命令","Copy command"));msg("prompt-copy",t("复制提示词","Copy prompt"));
- msg("step2",t("02　依据和边界","02　Sources and limits"));msg("source-title",pair(c.sourceTitle));
- msg("source",pair(c.source));msg("limits",pair(c.limits));msg("rights",pair(c.rights));
+ msg("source-title",pair(c.sourceTitle));msg("source",pair(c.source));
+ msg("limits",pair(c.limits));msg("rights",pair(c.rights));
+ link($("docs"),c.docs[Number(en)],t("使用手册 ↗","User guide ↗"));
  link($("maintain"),c.maintain,t("维护说明 ↗","Maintenance ↗"));
  $("assets").replaceChildren();
  for(const [name,url] of c.assets)link(add($("assets"),"a",name),url,name);
- demo($("demo"),c,t,pair,add);
+ for(const el of document.querySelectorAll("[data-label]")){
+   el.setAttribute("aria-label",pair(el.dataset.label.split("|")));
+ }
+ if(typeof product==="function")product();
  find(false);
  document.body.dataset.ready="true";
 }
+let notification;
+async function take(text){
+ try{
+   await navigator.clipboard.writeText(text);
+   msg("notice",t("已复制","Copied"));
+   $("notice").hidden=false;
+   clearTimeout(notification);
+   notification=setTimeout(()=>$("notice").hidden=true,2400);
+ }catch{
+   const manual=add(document.body,"dialog","","manual");
+   const field=add(manual,"textarea",text);
+   field.value=text;
+   const done=add(manual,"button",t("完成","Done"));
+   done.onclick=()=>manual.close();
+   manual.onclose=()=>manual.remove();
+   manual.showModal();field.focus();field.select();
+ }
+}
+function chooseTask(id,scroll=true){
+ $("lookup").value=id;find(true);sync();
+ if(scroll)$("find").scrollIntoView();
+}
+for(const button of document.querySelectorAll("[data-task]"))button.onclick=()=>chooseTask(button.dataset.task);
+for(const button of document.querySelectorAll("[data-prompt]"))button.onclick=()=>{
+ const x=all.find(a=>a.id===button.dataset.prompt);
+ if(!x)return;
+ const command=c.drill?"node cli.mjs show "+x.id:x.command;
+ const prev=mode;mode="question";
+ const text=prompt(x,command);mode=prev;
+ take(text);
+};
 $("lookup").oninput=()=>{find(true);sync()};
-$("copy").onclick=()=>copy("example");
-$("prompt-copy").onclick=()=>copy("prompt");
+$("copy").onclick=()=>take($("example").textContent);
+$("prompt-copy").onclick=()=>take($("prompt").textContent);
 $("language").onclick=()=>{en=!en;render();sync()};
 $("theme").onclick=()=>{dark=!dark;render();sync()};
 render();

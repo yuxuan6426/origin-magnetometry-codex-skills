@@ -1,26 +1,15 @@
 window.COURSE = {
-  "name": "MPMS / Codex",
-  "home": "https://github.com/yuxuan6426/origin-magnetometry-codex-skills",
-  "repo": "https://github.com/yuxuan6426/origin-magnetometry-codex-skills",
-  "runtime": "Python 3.10+",
-  "first": "mass",
-  "drill": false,
-  "docs": [
-    "https://github.com/yuxuan6426/origin-magnetometry-codex-skills/blob/main/docs/agent.md",
-    "https://github.com/yuxuan6426/origin-magnetometry-codex-skills/blob/main/docs/agent.en.md"
-  ],
-  "maintain": "https://github.com/yuxuan6426/origin-magnetometry-codex-skills/blob/main/docs/validation.md",
   "title": [
-    "从一行磁矩读数到质量磁化强度",
-    "From a moment reading to emu/g"
+    "同样是 30 K，为什么有两个点？",
+    "Why are there two readings at 30 K?"
   ],
   "kicker": [
     "MPMS3 · Codex 版",
     "MPMS3 · Codex edition"
   ],
   "lead": [
-    "合成样例第 5 行记录了 2 K 下的磁矩。用已知的 2 mg 质量复算首点，按行号回查 DAT，再比较逐段表和宽表。",
-    "Line 5 of the synthetic DAT records a moment at 2 K. Use the given mass of 2 mg to check the first point, trace the source line and compare both workbook layouts."
+    "把 MPMS3 的原始 DAT 整理成可供 Origin 使用的分段表。逐点核对单位、磁场和采集顺序，下载带原始行号的核对表。",
+    "Prepare MPMS3 data for Origin. Inspect acquisition order and units, then take home a table with the source line behind every point."
   ],
   "heading": [
     "查换算、行号和绘图前提",
@@ -49,32 +38,6 @@ window.COURSE = {
   "limits": [
     "表格复算可脱离 Origin。生成、重开 OPJU 和回读曲线需要完整仓库及已激活的 Windows Origin。此页只演示教学数据。",
     "Conversion runs without Origin. Creating and reopening OPJU files and reading graphs back require the full repository and activated Origin on Windows. This example uses teaching data only."
-  ],
-  "assets": [
-    [
-      "agent.json",
-      "agent.json"
-    ],
-    [
-      "llms.txt",
-      "llms.txt"
-    ],
-    [
-      "llms-full.txt",
-      "llms-full.txt"
-    ],
-    [
-      "AGENTS.md",
-      "https://github.com/yuxuan6426/origin-magnetometry-codex-skills/blob/main/AGENTS.md"
-    ],
-    [
-      "DATA-LICENSE",
-      "https://github.com/yuxuan6426/origin-magnetometry-codex-skills/blob/main/DATA-LICENSE"
-    ],
-    [
-      "CC BY 4.0",
-      "https://creativecommons.org/licenses/by/4.0/"
-    ]
   ],
   "guard": [
     "只在新目录写入结果。未知质量时保留原始 emu，不连接已有 Origin 工程。",
@@ -169,66 +132,529 @@ window.COURSE = {
     "mass": 2,
     "normalized": "mass",
     "raw": "line"
-  }
+  },
+  "name": "MPMS3 · Origin",
+  "repo": "https://github.com/yuxuan6426/origin-magnetometry-codex-skills",
+  "drill": false,
+  "first": "mass",
+  "runtime": "Python 3.10+",
+  "docs": [
+    "https://github.com/yuxuan6426/origin-magnetometry-codex-skills/blob/main/README.md",
+    "https://github.com/yuxuan6426/origin-magnetometry-codex-skills/blob/main/README.en.md"
+  ],
+  "maintain": "https://github.com/yuxuan6426/origin-magnetometry-codex-skills/blob/main/docs/validation.md",
+  "assets": [
+    [
+      "agent.json",
+      "./agent.json"
+    ],
+    [
+      "llms.txt",
+      "./llms.txt"
+    ],
+    [
+      "llms-full.txt",
+      "./llms-full.txt"
+    ]
+  ]
 };
-// C001 from the synthetic teaching case. Display changes never alter a source DAT.
-function demo(el,c,t,pair,add){
- const d=c.demoData;
- const row=Number(el.dataset.index||0);
- let mass=el.dataset.mass!=="raw";
- el.replaceChildren();
- add(el,"div",pair(d.caption),"caption");
- add(el,"h3",pair(d.title));
- const graph=add(el,"div","","scene");
- const input=add(el,"input","");
- input.type="range";input.min="0";input.max=String(d.rows.length-1);input.step="1";input.value=String(row);
- input.setAttribute("aria-label",t("查看升温段的采集点","Explore warming records"));
- const tabs=add(el,"div","","methods");
- const buttons=[add(tabs,"button","emu/g"),add(tabs,"button","emu")];
- const reading=add(el,"output","","reading");reading.setAttribute("aria-live","polite");
- const note=add(el,"p","");
- const jump=add(el,"a",t("查阅对应公式和出处 ↓","Trace this calculation ↓"),"plain");jump.href="#find";
- const ns="http://www.w3.org/2000/svg";
- function draw(){
-   el.dataset.index=input.value;el.dataset.mass=mass?"mg":"raw";
-   const point=d.rows[Number(input.value)];
-   const svg=document.createElementNS(ns,"svg");
-   svg.setAttribute("viewBox","0 0 320 160");
-   svg.setAttribute("aria-hidden","true");
-   function mark(tag,attrs,caption){
-     const item=document.createElementNS(ns,tag);
-     for(const [key,val] of Object.entries(attrs))item.setAttribute(key,val);
-     if(caption)item.textContent=caption;
-     svg.append(item);
-   }
-   const value=r=>mass?r.moment*1000/d.mass:r.moment;
-   const ceiling=value(d.rows.at(-1));
-   const x=r=>44+237*(r.temperature-d.rows[0].temperature)/(d.rows.at(-1).temperature-d.rows[0].temperature);
-   const y=r=>124-92*value(r)/ceiling;
-   const ink="var(--ink)",signal="var(--mark)";
-   mark("path",{d:"M44 25V124H298",stroke:ink,fill:"none","stroke-width":1.5});
-   mark("text",{x:9,y:17,fill:ink,"font-size":14},mass?"emu/g":"emu");
-   mark("text",{x:38,y:146,fill:ink,"font-size":14},String(d.rows[0].temperature));
-   mark("text",{x:264,y:146,fill:ink,"font-size":14},d.rows.at(-1).temperature+" K");
-   mark("path",{d:"M44 "+y(point)+"H"+x(point)+"V124",stroke:signal,"stroke-dasharray":"3 4",fill:"none"});
-   mark("polyline",{points:d.rows.map(r=>x(r)+","+y(r)).join(" "),stroke:ink,fill:"none","stroke-width":1.5});
-   for(const r of d.rows)mark("circle",{cx:x(r),cy:y(r),r:2.6,fill:ink});
-   mark("circle",{cx:x(point),cy:y(point),r:6,fill:"var(--bg)",stroke:signal,"stroke-width":3});
-   graph.replaceChildren(svg);
-   for(let i=0;i<2;i++)buttons[i].setAttribute("aria-pressed",String(mass===(i===0)));
-   const current=mass?Number(value(point).toPrecision(6))+" emu/g":value(point).toExponential(2)+" emu";
-   reading.textContent=point.temperature+" K  ·  "+current;
-   input.setAttribute("aria-valuetext",reading.textContent);
-   note.textContent=t("原文件第 "+point.line+" 行。","Source line "+point.line+". ")+(mass?
-     point.moment.toExponential(2)+" emu × 1000 ÷ "+d.mass+" mg":
-     t("显示原始磁矩，不做质量归一化。","Raw moment without mass normalization."));
-   jump.onclick=()=>{
-     const query=document.getElementById("lookup");
-     query.value=mass?d.normalized:d.raw;
-     query.dispatchEvent(new Event("input",{bubbles:true}));
-   };
- }
- input.oninput=draw;
- buttons.forEach((b,i)=>b.onclick=()=>{mass=i===0;draw()});
- draw();
-}
+window.PRODUCT_DATA = [
+  [
+    {
+      "id": "C001",
+      "number": 1,
+      "record": 1,
+      "line": 5,
+      "raw": "0,2,1000,2e-05,,",
+      "temp": 2.0,
+      "field": 1000.0,
+      "moment": "2e-05",
+      "specific": "0.01",
+      "column": "Moment (emu)"
+    },
+    {
+      "id": "C001",
+      "number": 2,
+      "record": 2,
+      "line": 6,
+      "raw": "1,4,1000,4e-05,,",
+      "temp": 4.0,
+      "field": 1000.0,
+      "moment": "4e-05",
+      "specific": "0.02",
+      "column": "Moment (emu)"
+    },
+    {
+      "id": "C001",
+      "number": 3,
+      "record": 3,
+      "line": 7,
+      "raw": "2,6,1000,6.000000000000001e-05,,",
+      "temp": 6.0,
+      "field": 1000.0,
+      "moment": "6.000000000000001e-05",
+      "specific": "0.030000000000000006",
+      "column": "Moment (emu)"
+    },
+    {
+      "id": "C001",
+      "number": 4,
+      "record": 4,
+      "line": 8,
+      "raw": "3,8,1000,8e-05,,",
+      "temp": 8.0,
+      "field": 1000.0,
+      "moment": "8e-05",
+      "specific": "0.040000000000000001",
+      "column": "Moment (emu)"
+    },
+    {
+      "id": "C001",
+      "number": 5,
+      "record": 5,
+      "line": 9,
+      "raw": "4,10,1000,0.0001,,",
+      "temp": 10.0,
+      "field": 1000.0,
+      "moment": "0.0001",
+      "specific": "0.050000000000000003",
+      "column": "Moment (emu)"
+    },
+    {
+      "id": "C001",
+      "number": 6,
+      "record": 6,
+      "line": 10,
+      "raw": "5,12,1000,0.00012000000000000002,,",
+      "temp": 12.0,
+      "field": 1000.0,
+      "moment": "0.00012000000000000002",
+      "specific": "0.060000000000000012",
+      "column": "Moment (emu)"
+    },
+    {
+      "id": "C001",
+      "number": 7,
+      "record": 7,
+      "line": 11,
+      "raw": "6,14,1000,0.00014000000000000001,,",
+      "temp": 14.0,
+      "field": 1000.0,
+      "moment": "0.00014000000000000001",
+      "specific": "0.070000000000000007",
+      "column": "Moment (emu)"
+    },
+    {
+      "id": "C001",
+      "number": 8,
+      "record": 8,
+      "line": 12,
+      "raw": "7,16,1000,0.00016,,",
+      "temp": 16.0,
+      "field": 1000.0,
+      "moment": "0.00016",
+      "specific": "0.080000000000000002",
+      "column": "Moment (emu)"
+    },
+    {
+      "id": "C001",
+      "number": 9,
+      "record": 9,
+      "line": 13,
+      "raw": "8,18,1000,0.00018,,",
+      "temp": 18.0,
+      "field": 1000.0,
+      "moment": "0.00018",
+      "specific": "0.090000000000000011",
+      "column": "Moment (emu)"
+    },
+    {
+      "id": "C001",
+      "number": 10,
+      "record": 10,
+      "line": 14,
+      "raw": "9,20,1000,0.0002,,",
+      "temp": 20.0,
+      "field": 1000.0,
+      "moment": "0.0002",
+      "specific": "0.10000000000000001",
+      "column": "Moment (emu)"
+    },
+    {
+      "id": "C001",
+      "number": 11,
+      "record": 11,
+      "line": 15,
+      "raw": "10,22,1000,0.00022,,",
+      "temp": 22.0,
+      "field": 1000.0,
+      "moment": "0.00022",
+      "specific": "0.11",
+      "column": "Moment (emu)"
+    },
+    {
+      "id": "C001",
+      "number": 12,
+      "record": 12,
+      "line": 16,
+      "raw": "11,24,1000,0.00024000000000000003,,",
+      "temp": 24.0,
+      "field": 1000.0,
+      "moment": "0.00024000000000000003",
+      "specific": "0.12000000000000002",
+      "column": "Moment (emu)"
+    },
+    {
+      "id": "C001",
+      "number": 13,
+      "record": 13,
+      "line": 17,
+      "raw": "12,26,1000,0.00026000000000000003,,",
+      "temp": 26.0,
+      "field": 1000.0,
+      "moment": "0.00026000000000000003",
+      "specific": "0.13",
+      "column": "Moment (emu)"
+    },
+    {
+      "id": "C001",
+      "number": 14,
+      "record": 14,
+      "line": 18,
+      "raw": "13,28,1000,0.00028000000000000003,,",
+      "temp": 28.0,
+      "field": 1000.0,
+      "moment": "0.00028000000000000003",
+      "specific": "0.14000000000000001",
+      "column": "Moment (emu)"
+    },
+    {
+      "id": "C001",
+      "number": 15,
+      "record": 15,
+      "line": 19,
+      "raw": "14,30,1000,0.00030000000000000003,,",
+      "temp": 30.0,
+      "field": 1000.0,
+      "moment": "0.00030000000000000003",
+      "specific": "0.15000000000000002",
+      "column": "Moment (emu)"
+    }
+  ],
+  [
+    {
+      "id": "C002",
+      "number": 1,
+      "record": 16,
+      "line": 20,
+      "raw": "15,30,1000,0.00033,,",
+      "temp": 30.0,
+      "field": 1000.0,
+      "moment": "0.00033",
+      "specific": "0.16500000000000001",
+      "column": "Moment (emu)"
+    },
+    {
+      "id": "C002",
+      "number": 2,
+      "record": 17,
+      "line": 21,
+      "raw": "16,28,1000,0.000308,,",
+      "temp": 28.0,
+      "field": 1000.0,
+      "moment": "0.000308",
+      "specific": "0.154",
+      "column": "Moment (emu)"
+    },
+    {
+      "id": "C002",
+      "number": 3,
+      "record": 18,
+      "line": 22,
+      "raw": "17,26,1000,0.000286,,",
+      "temp": 26.0,
+      "field": 1000.0,
+      "moment": "0.000286",
+      "specific": "0.14300000000000002",
+      "column": "Moment (emu)"
+    },
+    {
+      "id": "C002",
+      "number": 4,
+      "record": 19,
+      "line": 23,
+      "raw": "18,24,1000,0.000264,,",
+      "temp": 24.0,
+      "field": 1000.0,
+      "moment": "0.000264",
+      "specific": "0.13200000000000001",
+      "column": "Moment (emu)"
+    },
+    {
+      "id": "C002",
+      "number": 5,
+      "record": 20,
+      "line": 24,
+      "raw": "19,22,1000,0.000242,,",
+      "temp": 22.0,
+      "field": 1000.0,
+      "moment": "0.000242",
+      "specific": "0.121",
+      "column": "Moment (emu)"
+    },
+    {
+      "id": "C002",
+      "number": 6,
+      "record": 21,
+      "line": 25,
+      "raw": "20,20,1000,0.00021999999999999998,,",
+      "temp": 20.0,
+      "field": 1000.0,
+      "moment": "0.00021999999999999998",
+      "specific": "0.10999999999999999",
+      "column": "Moment (emu)"
+    },
+    {
+      "id": "C002",
+      "number": 7,
+      "record": 22,
+      "line": 26,
+      "raw": "21,18,1000,0.000198,,",
+      "temp": 18.0,
+      "field": 1000.0,
+      "moment": "0.000198",
+      "specific": "0.098999999999999991",
+      "column": "Moment (emu)"
+    },
+    {
+      "id": "C002",
+      "number": 8,
+      "record": 23,
+      "line": 27,
+      "raw": "22,16,1000,0.000176,,",
+      "temp": 16.0,
+      "field": 1000.0,
+      "moment": "0.000176",
+      "specific": "0.087999999999999995",
+      "column": "Moment (emu)"
+    },
+    {
+      "id": "C002",
+      "number": 9,
+      "record": 24,
+      "line": 28,
+      "raw": "23,14,1000,0.000154,,",
+      "temp": 14.0,
+      "field": 1000.0,
+      "moment": "0.000154",
+      "specific": "0.076999999999999999",
+      "column": "Moment (emu)"
+    },
+    {
+      "id": "C002",
+      "number": 10,
+      "record": 25,
+      "line": 29,
+      "raw": "24,12,1000,0.000132,,",
+      "temp": 12.0,
+      "field": 1000.0,
+      "moment": "0.000132",
+      "specific": "0.066000000000000003",
+      "column": "Moment (emu)"
+    },
+    {
+      "id": "C002",
+      "number": 11,
+      "record": 26,
+      "line": 30,
+      "raw": "25,10,1000,0.00010999999999999999,,",
+      "temp": 10.0,
+      "field": 1000.0,
+      "moment": "0.00010999999999999999",
+      "specific": "0.054999999999999993",
+      "column": "Moment (emu)"
+    },
+    {
+      "id": "C002",
+      "number": 12,
+      "record": 27,
+      "line": 31,
+      "raw": "26,8,1000,8.8e-05,,",
+      "temp": 8.0,
+      "field": 1000.0,
+      "moment": "8.8e-05",
+      "specific": "0.043999999999999997",
+      "column": "Moment (emu)"
+    },
+    {
+      "id": "C002",
+      "number": 13,
+      "record": 28,
+      "line": 32,
+      "raw": "27,6,1000,6.6e-05,,",
+      "temp": 6.0,
+      "field": 1000.0,
+      "moment": "6.6e-05",
+      "specific": "0.033000000000000002",
+      "column": "Moment (emu)"
+    },
+    {
+      "id": "C002",
+      "number": 14,
+      "record": 29,
+      "line": 33,
+      "raw": "28,4,1000,4.4e-05,,",
+      "temp": 4.0,
+      "field": 1000.0,
+      "moment": "4.4e-05",
+      "specific": "0.021999999999999999",
+      "column": "Moment (emu)"
+    },
+    {
+      "id": "C002",
+      "number": 15,
+      "record": 30,
+      "line": 34,
+      "raw": "29,2,1000,2.2e-05,,",
+      "temp": 2.0,
+      "field": 1000.0,
+      "moment": "2.2e-05",
+      "specific": "0.010999999999999999",
+      "column": "Moment (emu)"
+    }
+  ],
+  [
+    {
+      "id": "C003",
+      "number": 1,
+      "record": 31,
+      "line": 35,
+      "raw": "100,5,0,,0.0001,0.0",
+      "temp": 5.0,
+      "field": 0.0,
+      "moment": "0.0001",
+      "specific": "0.050000000000000003",
+      "column": "DC Moment Fixed Ctr (emu)"
+    },
+    {
+      "id": "C003",
+      "number": 2,
+      "record": 32,
+      "line": 36,
+      "raw": "101,5,5000,,0.0006000000000000001,0.0005",
+      "temp": 5.0,
+      "field": 5000.0,
+      "moment": "0.0006000000000000001",
+      "specific": "0.30000000000000004",
+      "column": "DC Moment Fixed Ctr (emu)"
+    },
+    {
+      "id": "C003",
+      "number": 3,
+      "record": 33,
+      "line": 37,
+      "raw": "102,5,10000,,0.0011,0.001",
+      "temp": 5.0,
+      "field": 10000.0,
+      "moment": "0.0011",
+      "specific": "0.55000000000000004",
+      "column": "DC Moment Fixed Ctr (emu)"
+    },
+    {
+      "id": "C003",
+      "number": 4,
+      "record": 34,
+      "line": 38,
+      "raw": "103,5,5000,,0.0006000000000000001,0.0005",
+      "temp": 5.0,
+      "field": 5000.0,
+      "moment": "0.0006000000000000001",
+      "specific": "0.30000000000000004",
+      "column": "DC Moment Fixed Ctr (emu)"
+    },
+    {
+      "id": "C003",
+      "number": 5,
+      "record": 35,
+      "line": 39,
+      "raw": "104,5,0,,0.0001,0.0",
+      "temp": 5.0,
+      "field": 0.0,
+      "moment": "0.0001",
+      "specific": "0.050000000000000003",
+      "column": "DC Moment Fixed Ctr (emu)"
+    },
+    {
+      "id": "C003",
+      "number": 6,
+      "record": 36,
+      "line": 40,
+      "raw": "105,5,-5000,,-0.0006000000000000001,-0.0005",
+      "temp": 5.0,
+      "field": -5000.0,
+      "moment": "-0.0006000000000000001",
+      "specific": "-0.30000000000000004",
+      "column": "DC Moment Fixed Ctr (emu)"
+    },
+    {
+      "id": "C003",
+      "number": 7,
+      "record": 37,
+      "line": 41,
+      "raw": "106,5,-10000,,-0.0011,-0.001",
+      "temp": 5.0,
+      "field": -10000.0,
+      "moment": "-0.0011",
+      "specific": "-0.55000000000000004",
+      "column": "DC Moment Fixed Ctr (emu)"
+    },
+    {
+      "id": "C003",
+      "number": 8,
+      "record": 38,
+      "line": 42,
+      "raw": "107,5,-5000,,-0.0006000000000000001,-0.0005",
+      "temp": 5.0,
+      "field": -5000.0,
+      "moment": "-0.0006000000000000001",
+      "specific": "-0.30000000000000004",
+      "column": "DC Moment Fixed Ctr (emu)"
+    },
+    {
+      "id": "C003",
+      "number": 9,
+      "record": 39,
+      "line": 43,
+      "raw": "108,5,0,,-0.0001,0.0",
+      "temp": 5.0,
+      "field": 0.0,
+      "moment": "-0.0001",
+      "specific": "-0.050000000000000003",
+      "column": "DC Moment Fixed Ctr (emu)"
+    },
+    {
+      "id": "C003",
+      "number": 10,
+      "record": 40,
+      "line": 44,
+      "raw": "109,5,5000,,0.0004,0.0005",
+      "temp": 5.0,
+      "field": 5000.0,
+      "moment": "0.0004",
+      "specific": "0.20000000000000001",
+      "column": "DC Moment Fixed Ctr (emu)"
+    },
+    {
+      "id": "C003",
+      "number": 11,
+      "record": 41,
+      "line": 45,
+      "raw": "110,5,10000,,0.0009,0.001",
+      "temp": 5.0,
+      "field": 10000.0,
+      "moment": "0.0009",
+      "specific": "0.45000000000000001",
+      "column": "DC Moment Fixed Ctr (emu)"
+    }
+  ]
+];

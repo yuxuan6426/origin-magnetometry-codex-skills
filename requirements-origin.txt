@@ -1,4 +1,6 @@
 -r requirements.txt
+Pillow==13.0.0
+pypdf==6.21.4
 originpro==1.1.15
 OriginExt==1.2.6; sys_platform == "win32"
 pywin32==312; sys_platform == "win32"

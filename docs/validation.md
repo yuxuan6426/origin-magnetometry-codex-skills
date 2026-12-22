@@ -2,6 +2,14 @@
 
 This page separates historical measurements from the current repository entry point. / 本页区分历史实测与当前仓库入口的执行结果。
 
+## 2026-12-22 · 转换与文件复核 / Conversion and file checks
+
+在独立 Python 3.13.9 环境下重跑三个公开案例。6,092 条记录、62 个测量段的逐段 CSV 及原始行号表与案例文件一致。检查了仓库已有的 72 对 PNG 和 PDF 的宽度、对比度和页数。本次没有启动 Origin，下面的硬件验收日期与版本仍按各次原始记录解读。
+
+The conversion-only dependencies are in `requirements.txt`. The Windows plotting environment now uses Pillow 13.0.0 and pypdf 6.21.4. The new checks cover the stored 72 PNG/PDF pairs and three conversion runs on Python 3.13.9. They do not establish a new native Origin baseline. See the [original environment](../evidence/environment.json) for the historical versions.
+
+Synchronized delivery files cover tracked files only. After staging reviewed additions, run `python scripts/build_delivery.py`, review the manifest and checksum changes, and run `python scripts/check_delivery.py`. Rebuild from a clean checkout, keeping private DAT files out of Git.
+
 ## 可复现输入 / Reproducible inputs
 
 | Case | Input | Confirmed mass | Valid records | Segments | Native graphs |

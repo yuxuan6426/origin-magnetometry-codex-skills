@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="194" viewBox="0 0 800 194" role="img" aria-labelledby="t">
+<title id="t">MPMS · Origin · 磁测数据 · 核对升温段的首个点 · 2 mg   /   2 K   /   0.01 emu/g</title>
+<defs><pattern id="swiss-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+<path d="M24 0H0V24" fill="none" stroke="#162033" stroke-width="1.5"/></pattern></defs>
+<rect width="800" height="194" fill="#0B1120"/>
+<rect x="1" y="1" width="798" height="192" fill="url(#swiss-grid)" stroke="#F8FAFC" stroke-width="1.5"/>
+<g fill="#F8FAFC" font-family="Segoe UI, Microsoft YaHei, Arial, sans-serif">
+<rect x="35" y="32" width="10" height="10" fill="#F97316"/>
+<text x="57" y="44" font-size="17" font-weight="600" fill="#CBD5E1">磁测数据 · 核对升温段的首个点</text>
+<text x="32" y="108" font-size="45" font-weight="650">MPMS · Origin</text>
+<text x="35" y="157" fill="#F97316" font-size="18" font-weight="600" font-family="Consolas, Cascadia Code, monospace">2 mg   /   2 K   /   0.01 emu/g</text>
+</g>
+<path d="M507 25V169" fill="none" stroke="#475569"/>
+<g transform="translate(536 25)" fill="none" stroke="#F8FAFC" stroke-width="2" stroke-linecap="square">
+<path d="M29 9V119H220M29 92H218M29 65H218M29 38H218" stroke="#CBD5E1" stroke-width="1.4"/><path d="M42 112L207 17" stroke="#F97316" stroke-width="2.5"/><circle cx="42.0" cy="112.0" r="3.1" fill="#0B1120"/><circle cx="53.8" cy="105.2" r="3.1" fill="#0B1120"/><circle cx="65.6" cy="98.4" r="3.1" fill="#0B1120"/><circle cx="77.4" cy="91.6" r="3.1" fill="#0B1120"/><circle cx="89.1" cy="84.9" r="3.1" fill="#0B1120"/><circle cx="100.9" cy="78.1" r="3.1" fill="#0B1120"/><circle cx="112.7" cy="71.3" r="3.1" fill="#0B1120"/><circle cx="124.5" cy="64.5" r="3.1" fill="#0B1120"/><circle cx="136.3" cy="57.7" r="3.1" fill="#0B1120"/><circle cx="148.1" cy="50.9" r="3.1" fill="#0B1120"/><circle cx="159.9" cy="44.1" r="3.1" fill="#0B1120"/><circle cx="171.6" cy="37.4" r="3.1" fill="#0B1120"/><circle cx="183.4" cy="30.6" r="3.1" fill="#0B1120"/><circle cx="195.2" cy="23.8" r="3.1" fill="#0B1120"/><circle cx="207.0" cy="17.0" r="3.1" fill="#0B1120"/><g fill="#F8FAFC" stroke="none" font-family="Consolas,monospace" font-size="15"><text x="38" y="139">2</text><text x="180" y="139">30 K</text><text x="41" y="22">emu/g</text></g></g>
+</svg>

@@ -10,6 +10,32 @@ Built for Codex users who need a reproducible experimental workflow. The reposit
 
 *Real measurements exported by OriginPro 2026. Each curve retains the measured field values from its own acquisition segment.*
 
+[简体中文](README.md) · [Interactive guide](https://yuxuan6426.github.io/origin-magnetometry-codex-skills/?lang=en) · [Source lookup](docs/agent.en.md) · [Agent](AGENTS.md)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/reuse/cover-en-dark.svg">
+  <img src="docs/reuse/cover-en-light.svg" width="100%" alt="Magnetometry · The first warming point · 2 mg   /   2 K   /   0.01 emu/g">
+</picture>
+
+## From a moment reading to emu/g
+
+Line 5 of the synthetic DAT records a moment at 2 K. Use the given mass of 2 mg to check the first point, trace the source line and compare both workbook layouts.
+
+### Ask an agent
+
+> Use a checkout of https://github.com/yuxuan6426/origin-magnetometry-codex-skills. For a new clone use a permanent `D:/Projects/origin-magnetometry-codex-skills` or `~/Projects/origin-magnetometry-codex-skills`. Read AGENTS.md, preserve local changes and run `python scripts/reuse.py show mass` at the root. Use the given 2 mg to recalculate C001 row 1. Cite its DAT line and units. Cite the command and source lines. Identify anything unverified. Write into a new directory. Keep raw emu if mass is unknown. Leave existing Origin projects untouched.
+
+Local lookup requires Python 3.10+ and works offline.
+
+```sh
+python scripts/reuse.py list
+python scripts/reuse.py show mass
+```
+
+Line 5 maps to 0.01 emu/g. Keep the original moment. [Inspect source](https://github.com/yuxuan6426/origin-magnetometry-codex-skills/blob/main/skills/origin-mpms-import/scripts/mpms_core.py#L228)
+
+[agent.json](agent.json) · [llms.txt](llms.txt) · [llms-full.txt](llms-full.txt) · [Tasks and checks](docs/agent.en.md)
+
 ## From DAT to a verifiable project
 
 - **Preserve every record:** segment continuous measurement modes, temperature plateaus and sweeps, retain source row mappings, and flag partial sweeps or incomplete loops.
@@ -47,11 +73,12 @@ Use `--raw` for raw emu output. See the [user guide](docs/en.md) for mass, momen
 
 ## Reproducible cases
 
-| Case ID | Input | Mass | Records / segments | Purpose |
-|---|---|---:|---:|---|
-| `synthetic` | Regenerable synthetic DAT | 2 mg | 41 / 3 | Learn the columns, segmentation and normalization |
-| `real-0p5mg` | Authorized MPMS3 DAT | 0.5 mg | 1,809 / 27 | MT, loops and multitemperature one-way sweeps |
-| `real-24mg` | Authorized MPMS3 DAT | 24 mg | 4,242 / 32 | VSM/DC, multiple temperatures and a partial sweep |
+- **`synthetic`** · Regenerable synthetic DAT · 2 mg<br>
+  41 records in 3 segments. Learn the columns, segmentation and normalization.
+- **`real-0p5mg`** · Authorized MPMS3 DAT · 0.5 mg<br>
+  1,809 records in 27 segments. MT, loops and multitemperature one-way sweeps.
+- **`real-24mg`** · Authorized MPMS3 DAT · 24 mg<br>
+  4,242 records in 32 segments. VSM/DC, multiple temperatures and a partial sweep.
 
 ![Gallery of native Origin exports: MT, a 3 K loop and two multitemperature figures, displayed for three seconds each](assets/origin-results-gallery.gif)
 

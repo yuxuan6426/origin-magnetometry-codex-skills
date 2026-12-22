@@ -99,3 +99,14 @@ Place each complete case output package, including OPJU, manifest, CSV and OGS, 
 ```
 
 The check opens and reads saved projects through a dedicated Origin instance while preserving the project files. Results go to `relocation-report.json`. The repository has passed same-machine copied-source relocation and moved-project readback using the same locked environment and installed Origin. Fresh Git-clone, clean-OS and second-machine checks have separate statuses.
+
+## Conversion without Origin
+
+Use an isolated Python environment at the repository root. Image and PDF libraries are needed only for plotting and reviewing exports. Choose a fresh destination for each run.
+
+```sh
+python -m pip install -r requirements.txt
+python scripts/reproduce.py --case synthetic --conversion-only --output runs/teaching
+```
+
+Follow `source_physical_line` in `source_rows.csv` back to the first physical line of each record, including quoted multiline comments. Raw mode keeps emu and leaves the normalized column blank. Validation checks column names, units, row counts and curve mapping even under optimized Python.

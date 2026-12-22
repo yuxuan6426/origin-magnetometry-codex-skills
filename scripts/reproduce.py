@@ -11,7 +11,7 @@ import sys
 import time
 import platform
 from datetime import timedelta
-from audit_package import audit
+from audit_package import audit, require
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'skills/origin-mpms-import/scripts'))
@@ -59,7 +59,7 @@ async def origin_phase(package, runtime, existing=False):
                     await call('origin_run_labtalk', {'script':f'string mpmsRoot$="{package.as_posix()}";'})
                 else:
                     result = await call('origin_run_labtalk', {'script':f'string mpmsRoot$="{package.as_posix()}"; run.section("{ogs}", Import);', 'capture_log': True})
-                    assert result['result'] and any('plotting complete' in line for line in result['message_log']['lines']), result
+                    require(result['result'] and any('plotting complete' in line for line in result['message_log']['lines']), 'Origin import did not report completion')
                 groups = {}
                 for curve in manifest['curves']:
                     groups.setdefault((curve['category'], curve['mode']), []).append(curve)
@@ -92,14 +92,15 @@ async def origin_phase(package, runtime, existing=False):
                         expected = [row[:3] for row in expected]
                     data = await call('origin_read_worksheet', {'book_name':'MPMSData', 'sheet_name':curve['id'], 'max_rows':max(10000, len(expected)), 'columns':columns})
                     actual = [[row[k] for k in data['columns']] for row in data['rows']]
-                    assert len(actual) == len(expected) == data['total_rows']
+                    require(len(actual) == len(expected) == data['total_rows'], 'Origin row count')
                     max_error = 0
                     for a, b in zip(actual, expected):
+                        require(len(a) == len(b), "Origin column count")
                         for value, wanted in zip(a, b):
                             if wanted is None:
-                                assert value is None
+                                require(value is None, 'Expected an empty Origin cell')
                             else:
-                                assert isinstance(value, (int,float)) and math.isclose(value, wanted, rel_tol=2e-11, abs_tol=1e-11), (curve['id'], value, wanted)
+                                require(isinstance(value, (int,float)) and math.isclose(value, wanted, rel_tol=2e-11, abs_tol=1e-11), f"{curve['id']}: expected {wanted}, got {value}")
                                 max_error = max(max_error, abs(value-wanted))
                     report['curves'].append({'id':curve['id'], 'rows':len(expected), 'columns':columns, 'max_absolute_error':max_error})
                 specs = [(f'P{i:03d}', c['category'], 1) for i,c in enumerate(manifest['curves'],1)]
@@ -107,10 +108,10 @@ async def origin_phase(package, runtime, existing=False):
                 ylabel = 'Magnetization (emu/g)' if manifest['sample_mass_mg'] is not None else 'Moment (emu)'
                 for name, category, count in specs:
                     data = await call('origin_get_graph_info', {'graph_name':name})
-                    assert data['layers_count'] == 1 and data['layers'][0]['plots_count'] == count
+                    require(data['layers_count'] == 1 and data['layers'][0]['plots_count'] == count, 'Origin layer or plot count')
                     axes = data['layers'][0]['axes']
-                    assert axes['x']['title'] == ('Temperature (K)' if category == 'MT' else 'Magnetic Field (Oe)')
-                    assert axes['y']['title'] == ylabel
+                    require(axes['x']['title'] == ('Temperature (K)' if category == 'MT' else 'Magnetic Field (Oe)'), 'Origin x axis')
+                    require(axes['y']['title'] == ylabel, 'Origin y axis')
                     report['graphs'].append({'name':name,'plots':count,'category':category})
                 export = package / 'exports'
                 for ext in ('png','pdf'):
@@ -119,22 +120,22 @@ async def origin_phase(package, runtime, existing=False):
                     else:
                         result = await call('origin_export_all_graphs', {'output_dir':str(export), 'file_type':ext, 'overwrite':False, 'width':1600 if ext == 'png' else 0})
                         count = result['count']
-                    assert count == len(specs)
+                    require(count == len(specs), 'Export count')
                     report['exports'].append({'format':ext, 'count':count})
                 from PIL import Image
                 from pypdf import PdfReader
                 for name, _, _ in specs:
                     with Image.open(export / (name + '.png')) as image:
                         image.load()
-                        assert image.width == 1600 and image.convert('L').getextrema()[1] - image.convert('L').getextrema()[0] > 50
-                    assert len(PdfReader(export / (name + '.pdf')).pages) == 1
+                        require(image.width == 1600 and image.convert('L').getextrema()[1] - image.convert('L').getextrema()[0] > 50, 'PNG width or contrast')
+                    require(len(PdfReader(export / (name + '.pdf')).pages) == 1, 'Expected one PDF page')
                 stamp = project.stat().st_mtime_ns
                 result = await call('origin_run_labtalk', {'script':f'run.section("{ogs}", Import);', 'capture_log':True})
-                assert any('empty Origin project' in line for line in result['message_log']['lines'])
+                require(any('empty Origin project' in line for line in result['message_log']['lines']), 'Non-empty project guard')
                 await call('origin_new_project', {'show':False})
                 result = await call('origin_run_labtalk', {'script':f'run.section("{ogs}", Import);', 'capture_log':True})
-                assert any('already exists' in line for line in result['message_log']['lines'])
-                assert project.stat().st_mtime_ns == stamp
+                require(any('already exists' in line for line in result['message_log']['lines']), 'Repeated import guard')
+                require(project.stat().st_mtime_ns == stamp, 'Existing project modified')
                 report.update(status='passed', project_saved_reopened=not existing, protection_guards='passed', project_bytes=project.stat().st_size)
                 if existing:
                     report['relocated_project_opened_without_saving'] = True
@@ -169,6 +170,8 @@ def main():
         jobs = catalog if args.case == 'all' else [job for job in catalog if job['id'] == args.case]
     else:
         jobs = [{'id':'custom', 'input':str(args.input.resolve()), 'mass_mg':args.mass_mg, 'raw':args.raw, 'dc_source':args.dc_source}]
+    if not jobs:
+        parser.error("No matching case in the catalog.")
     if any(not (ROOT / job['input']).is_file() for job in jobs):
         parser.error('An input file is missing.')
     output.mkdir(parents=True)
@@ -199,7 +202,7 @@ def main():
             export_dataset(data, curves, None if job.get('raw') else job.get('mass_mg'), job.get('dc_source','fixed'), package)
             report = {'case':job['id'], 'conversion':audit(source,package)}
             for key, expected in job.get('expected',{}).items():
-                assert report['conversion'][key] == expected
+                require(report['conversion'][key] == expected, f"{job['id']}: unexpected {key}")
             save(package / 'independent-audit.json', report['conversion'])
             if args.conversion_only:
                 report['origin'] = {'status':'not_run'}

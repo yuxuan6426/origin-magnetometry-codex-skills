@@ -22,7 +22,7 @@
     {
       "id": "python-runtime",
       "kind": "rebuild",
-      "handling": "Run the repository scripts/bootstrap.ps1 with Python 3.13.9 on Windows x64; requirements-win64.lock.txt pins the validated native environment. Conversion-only uses requirements.txt."
+      "handling": "Run the repository scripts/bootstrap.ps1 with Python 3.13.9 on Windows x64; requirements-win64.lock.txt includes maintained image/PDF dependencies. See docs/validation.md for the historical native run. Conversion-only uses requirements.txt."
     },
     {
       "id": "origin-desktop",

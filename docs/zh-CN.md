@@ -99,3 +99,14 @@ run.section("C:\your-package\import_and_plot.ogs", Main);
 ```
 
 检查在专属 Origin 实例中打开和回读已有工程，保留工程文件原状；结果写入 `relocation-report.json`。本仓库已验证同机完整源码复制重定位及工程移动后回读，使用同一锁定环境与安装的 Origin；全新 Git 检出、全新 OS 和第二设备状态单独记录。
+
+## 只转换数据
+
+在隔离的 Python 环境中从仓库根目录执行以下命令。图像和 PDF 依赖仅完整绘图或复核导出图时需要。使用新的输出目录，避免覆盖旧结果。
+
+```sh
+python -m pip install -r requirements.txt
+python scripts/reproduce.py --case synthetic --conversion-only --output runs/teaching
+```
+
+按 `source_rows.csv` 的 `source_physical_line` 回到原始 DAT。带换行的引号注释以首行计。`--raw` 保留 emu，归一化列留空。核验检查覆盖列名、单位、行数、曲线编号和对应关系，在启用 Python 优化时仍执行。

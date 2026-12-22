@@ -58,6 +58,13 @@ class Curve:
         return f'MH {self.mode} T={t:.2f} K {suffix} {self.id}'
 
 def parse_dat(path):
+    try:
+        return _parse_dat(path)
+    except csv.Error as exc:
+        raise DataError(f'Invalid CSV data: {exc}') from exc
+
+
+def _parse_dat(path):
     path=Path(path); raw=path.read_bytes()
     for encoding in ('utf-8-sig','gb18030'):
         try:text=raw.decode(encoding);break
@@ -66,14 +73,18 @@ def parse_dat(path):
     lines=text.splitlines()
     marker=next((i for i,s in enumerate(lines) if s.strip().casefold()=='[data]'),None)
     if marker is None:raise DataError('MPMS [Data] marker is missing.')
-    reader=csv.reader(lines[marker+1:]); headers=next(reader,[])
+    reader=csv.reader(lines[marker+1:], strict=True); headers=next(reader,[])
     headers=[h.strip() for h in headers]
     if len(set(headers))!=len(headers):raise DataError('Data column names are duplicated.')
     for required in (TEMPERATURE,FIELD):
         if required not in headers:raise DataError(f'Required column is missing: {required}')
     if not any(h in headers for h in (VSM,DC_FIXED,DC_FREE)):raise DataError('No recognized magnetic-moment column.')
     records=[]
-    for line_number,values in enumerate(reader,start=marker+3):
+    # Track the start of each record even after blank lines and quoted newlines.
+    previous = reader.line_num
+    for values in reader:
+        line_number = marker + 2 + previous
+        previous = reader.line_num
         if not any(v.strip() for v in values):continue
         if len(values)!=len(headers):raise DataError(f'Line {line_number}: expected {len(headers)} fields, got {len(values)}.')
         row=dict(zip(headers,values)); t=numeric(row[TEMPERATURE]);h=numeric(row[FIELD])
@@ -149,13 +160,23 @@ def describe_mh(rows):
     else:kind='MH_partial';warnings.append('one_way_or_partial_sweep')
     return kind,warnings
 
+def positive_finite(value):
+    if type(value) not in (int, float):
+        return False
+    try:
+        return math.isfinite(value) and value > 0
+    except OverflowError:
+        return False
+
+
 def segment(dataset,temperature_tolerance=.5,field_tolerance=5.0,overrides=None):
-    if temperature_tolerance<=0 or field_tolerance<=0:raise DataError('Segmentation tolerances must be positive.')
+    if not all(map(positive_finite, (temperature_tolerance, field_tolerance))):
+        raise DataError('Segmentation tolerances must be finite and positive.')
     if overrides is not None:
         curves=[]
         for spec in overrides:
             a,b=spec['first_record'],spec['last_record']
-            if not (isinstance(a,int) and isinstance(b,int) and 1<=a<=b<=len(dataset.records)):raise DataError('Invalid explicit record interval.')
+            if not (type(a) is int and type(b) is int and 1<=a<=b<=len(dataset.records)):raise DataError('Invalid explicit record interval.')
             selected=dataset.records[a-1:b]
             if len({r.mode for r in selected})!=1:raise DataError('Explicit interval mixes measurement modes.')
             if spec['category'] not in ['MT','MH_loop','MH_initial','MH_partial']:raise DataError('Invalid curve category.')
@@ -198,13 +219,16 @@ def selected_source(mode,dc_source):
     return DC_FIXED if dc_source=='fixed' else DC_FREE
 
 def curve_values(curve,mass_mg,dc_source):
-    if mass_mg is not None and (not math.isfinite(mass_mg) or mass_mg<=0):raise DataError('Sample mass must be a finite positive mg value.')
+    if mass_mg is not None and not positive_finite(mass_mg):raise DataError('Sample mass must be a finite positive mg value.')
     source=selected_source(curve.mode,dc_source)
     result=[]
     for row in curve.records:
         moment=row.moments[source]
         if moment is None:raise DataError(f'Record {row.number}: selected source {source} has no value.')
-        result.append([row.temperature,row.field,moment,moment/mass_mg*1000 if mass_mg is not None else None])
+        normalized = moment / mass_mg * 1000 if mass_mg is not None else None
+        if normalized is not None and not math.isfinite(normalized):
+            raise DataError(f'Record {row.number}: normalized magnetization is not finite.')
+        result.append([row.temperature, row.field, moment, normalized])
     return result
 
 def curve_metadata(curve,dc_source):

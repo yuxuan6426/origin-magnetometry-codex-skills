@@ -1,0 +1,15 @@
+# origin-magnetometry-codex-skills
+
+> Line 5 of the synthetic DAT records a moment at 2 K. Use the given mass of 2 mg to check the first point, trace the source line and compare both workbook layouts.
+
+- [Repository](https://github.com/yuxuan6426/origin-magnetometry-codex-skills)
+- [中英文任务指南](https://yuxuan6426.github.io/origin-magnetometry-codex-skills/)
+- [English guide](https://yuxuan6426.github.io/origin-magnetometry-codex-skills/?lang=en)
+- [Instructions](https://raw.githubusercontent.com/yuxuan6426/origin-magnetometry-codex-skills/main/AGENTS.md)
+- [Task metadata](https://yuxuan6426.github.io/origin-magnetometry-codex-skills/agent.json)
+- [Extended context](https://yuxuan6426.github.io/origin-magnetometry-codex-skills/llms-full.txt)
+
+合成样例第 5 行记录了 2 K 下的磁矩。用已知的 2 mg 质量复算首点，按行号回查 DAT，再比较逐段表和宽表。
+
+Python 3.10+ · python scripts/reuse.py list · python scripts/reuse.py show mass
+只在新目录写入结果。未知质量时保留原始 emu，不连接已有 Origin 工程。 Write into a new directory. Keep raw emu if mass is unknown. Leave existing Origin projects untouched.

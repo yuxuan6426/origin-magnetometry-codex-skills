@@ -1,0 +1,18 @@
+{
+  "repository": "yuxuan6426/origin-magnetometry-codex-skills",
+  "homepage": "https://yuxuan6426.github.io/origin-magnetometry-codex-skills/",
+  "description": "Reproducible MPMS magnetometry processing and native Origin plotting, with validated cases and pinned Origin MCP source",
+  "topics": [
+    "magnetometry",
+    "mpms",
+    "experimental-data",
+    "originlab",
+    "data-analysis",
+    "reproducible-research",
+    "agent-skills",
+    "codex",
+    "python",
+    "llms-txt",
+    "github-pages"
+  ]
+}

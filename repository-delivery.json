@@ -14,14 +14,29 @@
       "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
     },
     {
+      "path": ".github/repository.json",
+      "bytes": 511,
+      "sha256": "4ad7aeba2254c197856add674647e624ab669071c337820ef80a9c27f3aefc30"
+    },
+    {
       "path": ".github/workflows/ci.yml",
-      "bytes": 568,
-      "sha256": "e4f2b7c80fa58c1f0d0aa6b81f2e4aa92afec3e45f9751e740d38b4c6a06cae6"
+      "bytes": 647,
+      "sha256": "15943011ed92fc3a3d9d4cfce11a91cb55996eb9ad4428edb6edffd82975bc00"
     },
     {
       "path": ".gitignore",
       "bytes": 75,
       "sha256": "18d7b30715dffc479cc55232511986cd27bef5816b2ed2a9eaf73742b53cae98"
+    },
+    {
+      "path": "agent.json",
+      "bytes": 8179,
+      "sha256": "759e6d0bc8a7205cbb4590166be7357d595ab4e588814af97ef4dbad3bbb7f47"
+    },
+    {
+      "path": "AGENTS.md",
+      "bytes": 1831,
+      "sha256": "96e05df2a006e50ee55bfa4492f621e11eb7e726f6c4521ec02aef3ba69ba820"
     },
     {
       "path": "assets/gallery.sources.json",
@@ -1284,14 +1299,24 @@
       "sha256": "2214c41c058155f67344c8def0a0779296eab389c3ec93b74ab9243d71000a36"
     },
     {
+      "path": "docs/agent.en.md",
+      "bytes": 3629,
+      "sha256": "137d468896fd1746bbd8197050dd169bdbf7c3aacefcc90eda598f51040387cc"
+    },
+    {
+      "path": "docs/agent.md",
+      "bytes": 3492,
+      "sha256": "05c153701e07893723f5137462713ccddd8de124de1d7f2a3113e4762f78a559"
+    },
+    {
       "path": "docs/architecture.md",
       "bytes": 1373,
       "sha256": "eb068da3bb8bada905c298a32ffe4f74592edac91e42197df7f3e085c7fd910a"
     },
     {
       "path": "docs/en.md",
-      "bytes": 6867,
-      "sha256": "107df9f99bfd70f3b0dac448165c7193a0b1d06798d216f287495b8f24968cd1"
+      "bytes": 7506,
+      "sha256": "fe3820a3533e929f2072dbab9fcc473c6801b87d60be25842632e233540c37a7"
     },
     {
       "path": "docs/provenance.md",
@@ -1299,14 +1324,34 @@
       "sha256": "35fd5edd6047ff63ebb5ee965918e12366b6af332439c2602ec5efa25d0a9178"
     },
     {
+      "path": "docs/reuse/cover-en-dark.svg",
+      "bytes": 2343,
+      "sha256": "0d2f90cf344438755120c278f21f07db37d18312f1b5a82f3b7559cf47079c11"
+    },
+    {
+      "path": "docs/reuse/cover-en-light.svg",
+      "bytes": 2343,
+      "sha256": "93a347683a7fd275713666c9aec8ea0ec69ced5a51864fab5021f79b36f7d138"
+    },
+    {
+      "path": "docs/reuse/cover-zh-dark.svg",
+      "bytes": 2351,
+      "sha256": "f062ac428db34d6ed46fa0193428ff801b58f147c488c4c6ba7ca8be133fa217"
+    },
+    {
+      "path": "docs/reuse/cover-zh-light.svg",
+      "bytes": 2351,
+      "sha256": "47cfcde474033fa3457d55f9fb79c63c9b068bd84735bc1bead3ad3d303e8da4"
+    },
+    {
       "path": "docs/validation.md",
-      "bytes": 8394,
-      "sha256": "788b692567876284598dd558b84eb2b900cad87410f30805be8fe0a8b5f107b4"
+      "bytes": 9442,
+      "sha256": "769ddf7639e6abfbae79d5898133e32e7bf92ef014df3d85453fbb6674bfe7cc"
     },
     {
       "path": "docs/zh-CN.md",
-      "bytes": 6122,
-      "sha256": "bf626a7c53622a58d47d28ad505e32837d3894c94d85ffa350b22699c971d813"
+      "bytes": 6731,
+      "sha256": "6e53c2bd7e357d99618b74940ef82c283977291fbba1a8e8bb3e2f0a7b800e69"
     },
     {
       "path": "evidence/acceptance-summary.json",
@@ -1379,6 +1424,16 @@
       "sha256": "cce85114349ad8938a10b3884955f6409bb658f488ca67cf7619ba5877926712"
     },
     {
+      "path": "llms-full.txt",
+      "bytes": 4473,
+      "sha256": "f67f9bb6d0bf222434666ca6b3f0050c4e64a38fca8d2c619672be0540806857"
+    },
+    {
+      "path": "llms.txt",
+      "bytes": 1188,
+      "sha256": "730c285d4a1e3a9c29bb74dc81489f79c14e434ffba250e93ae6677b2f3da264"
+    },
+    {
       "path": "NOTICE",
       "bytes": 818,
       "sha256": "2cf6bf3d3e81062950996e87609a98922fb21a9f7446e818a297fb3a9f444907"
@@ -1390,33 +1445,33 @@
     },
     {
       "path": "README.en.md",
-      "bytes": 5954,
-      "sha256": "67cfe97d69bc332f92e073e435094562be97e29910a7c01d7d258683c1137bbb"
+      "bytes": 7597,
+      "sha256": "0abf3182fd29f8d90e553b05957e6c8e8b7f7a233434ae649a96085b279a260f"
     },
     {
       "path": "README.md",
-      "bytes": 5387,
-      "sha256": "d81529ea6c6c1e554160b4d17c90a163eb237b057967122d0777443c34d573a6"
+      "bytes": 7029,
+      "sha256": "bb2cb4a6eba7535edc232964238aff2690766569fa2ddc21ee32afef6a13e4fc"
     },
     {
       "path": "requirements-origin.txt",
-      "bytes": 146,
-      "sha256": "8dc6da6772b1b2742e67d1a6e518882824624745aa1e874e5d6a28578bfcff0e"
+      "bytes": 175,
+      "sha256": "4d368c131a4ff0f0b43ce26f732181f373f5eb429db2f006a578ce3fc13f0129"
     },
     {
       "path": "requirements-win64.lock.txt",
-      "bytes": 934,
-      "sha256": "39105592f4ca3a42998e469c03968e57f76a5953a5a16a935a4c79104b5eaaef"
+      "bytes": 1035,
+      "sha256": "eab1aafd3002368fb5a51c7e9fbf4c6fd57618307ce8e83d8f34238d0a08a49b"
     },
     {
       "path": "requirements.txt",
-      "bytes": 62,
-      "sha256": "721bc555fef7789a1cb56dcf0543f4c52662db7fb3676a396d33b91b52af15e5"
+      "bytes": 34,
+      "sha256": "7e465dce18eabac3748eb3e6adbaf08619030a9a7248eecba4419e19c11e4aaf"
     },
     {
       "path": "scripts/audit_package.py",
-      "bytes": 4069,
-      "sha256": "3872b5b1c1ecda177c2d4ebf97c41bd2c3e41f34df31302fc67a9578f179bb19"
+      "bytes": 7199,
+      "sha256": "7a9198f752806bba328da477a91cfb0d26be9c5076bbc2e2f78ba4ad8984cf3f"
     },
     {
       "path": "scripts/bootstrap.ps1",
@@ -1425,8 +1480,13 @@
     },
     {
       "path": "scripts/build_delivery.py",
-      "bytes": 3238,
-      "sha256": "0e0377c58496fe089ffe73fd2ecc5e51fb3dc52b0a7937e24d67f850f3c0aec8"
+      "bytes": 4168,
+      "sha256": "1125acde67de4725efb598c5bec020a5a7f39c28b6bf4b1c634f9049fd4262b4"
+    },
+    {
+      "path": "scripts/check_delivery.py",
+      "bytes": 1684,
+      "sha256": "d53afbf59b0e64f5f6184f63bdaaba478220d841c1b85d6b720198aaf1a41a77"
     },
     {
       "path": "scripts/doctor.py",
@@ -1440,13 +1500,58 @@
     },
     {
       "path": "scripts/reproduce.py",
-      "bytes": 15506,
-      "sha256": "53185bcf6364cc29657ddb48a9076b0d4b16ad60dc63465cc1fad1c49ef50773"
+      "bytes": 16043,
+      "sha256": "bf68c0746cfa0a6f20f7ae3e4f79d7cb8a8aa85500cc113c2799a8d8b2ac8388"
+    },
+    {
+      "path": "scripts/reuse.py",
+      "bytes": 2996,
+      "sha256": "e452a700a16350143d02934ce959e97ec33cae9c5e870d7813006099d3468b57"
     },
     {
       "path": "scripts/verify_relocated_projects.py",
       "bytes": 2849,
       "sha256": "b0894c7016477213cf0c7919f48d80ac6b6f93a3e7c67b18495a6eeebcce15a8"
+    },
+    {
+      "path": "site/agent.json",
+      "bytes": 8179,
+      "sha256": "759e6d0bc8a7205cbb4590166be7357d595ab4e588814af97ef4dbad3bbb7f47"
+    },
+    {
+      "path": "site/app.js",
+      "bytes": 7138,
+      "sha256": "1dac311034bc08f46aee4456f366b799ea722d96a859de6f46e59f9e3a73030e"
+    },
+    {
+      "path": "site/course.js",
+      "bytes": 8489,
+      "sha256": "25046e6265734ddaaf1c18706e0f6569ef513072573663aab506fd28efde3ce9"
+    },
+    {
+      "path": "site/entries.js",
+      "bytes": 4931,
+      "sha256": "0d03171c356944bf53a8683ee96cc438076a8435685d795fc74d2fff0f209e9c"
+    },
+    {
+      "path": "site/index.html",
+      "bytes": 2938,
+      "sha256": "5c088f5c81606b55a9e7d44c412a83c456b098ef87a244a4c9e766c93430cf15"
+    },
+    {
+      "path": "site/llms-full.txt",
+      "bytes": 4473,
+      "sha256": "f67f9bb6d0bf222434666ca6b3f0050c4e64a38fca8d2c619672be0540806857"
+    },
+    {
+      "path": "site/llms.txt",
+      "bytes": 1188,
+      "sha256": "730c285d4a1e3a9c29bb74dc81489f79c14e434ffba250e93ae6677b2f3da264"
+    },
+    {
+      "path": "site/styles.css",
+      "bytes": 6515,
+      "sha256": "e7c35378d6aacd8c8e6897d0c2457f3d6be598442a5fbace9ac6143ba5eec418"
     },
     {
       "path": "skills/origin-mpms-import/agents/openai.yaml",
@@ -1455,8 +1560,8 @@
     },
     {
       "path": "skills/origin-mpms-import/delivery.json",
-      "bytes": 2125,
-      "sha256": "40aa5b572d02d56cdd77bfcfd79fb36172bae0c0c11e88cea47154b2cc052852"
+      "bytes": 2184,
+      "sha256": "3c924252a51b3c83d12fd49e79c47d4b386a0dc6bde699306cc7cbbeb738e305"
     },
     {
       "path": "skills/origin-mpms-import/references/en/workflow.md",
@@ -1480,8 +1585,8 @@
     },
     {
       "path": "skills/origin-mpms-import/scripts/mpms_core.py",
-      "bytes": 10838,
-      "sha256": "324e5e0df9345aaa6b36e21d88842280f7c6fa1e86b0a1a4e286ab3346a97247"
+      "bytes": 11582,
+      "sha256": "837260d8423d8725e2391b69dd9f793e9b90491ec02af2dd663886dece320237"
     },
     {
       "path": "skills/origin-mpms-import/scripts/mpms_export.py",
@@ -1497,6 +1602,11 @@
       "path": "skills/origin-mpms-import/SKILL.md",
       "bytes": 1529,
       "sha256": "ff30ba3f8356b1fc50c5eec9a98bc07875d4b8dad5ea5b8f6e5922d56e636f61"
+    },
+    {
+      "path": "tests/test_audit.py",
+      "bytes": 4142,
+      "sha256": "145ef3e4bfaa8d8e89366b95adb96f7730974ba8bbb9ce049fb753aced6623fc"
     },
     {
       "path": "tests/test_pipeline.py",
@@ -2373,7 +2483,7 @@
     {
       "id": "python-runtime",
       "kind": "rebuild",
-      "handling": "Run the repository scripts/bootstrap.ps1 with Python 3.13.9 on Windows x64; requirements-win64.lock.txt pins the validated native environment. Conversion-only uses requirements.txt."
+      "handling": "Run the repository scripts/bootstrap.ps1 with Python 3.13.9 on Windows x64; requirements-win64.lock.txt includes maintained image/PDF dependencies. See docs/validation.md for the historical native run. Conversion-only uses requirements.txt."
     },
     {
       "id": "origin-desktop",
